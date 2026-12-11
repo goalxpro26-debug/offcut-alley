@@ -1,0 +1,8 @@
+expected bot scores: {"1":770,"2":770,"3":910,"4":1035,"5":1035,"6":1035,"7":1175,"8":1175,"9":1175,"10":1295,"11":1300,"12":1440}
+title: {"screen":"title","level":"0","endless":"0","wave":"0","score":"0","pieces":"0","ptotal":"0","waste":"0","exact":"0","offcuts":"0","cuts":"0","rack":"","selboard":"0","selpiece":"-","need":"0","maxboard":"0","paused":"0","muted":"0","auto":"0","mission":"","fails":"0","over":"0","won":"0","stars":"0","missionok":"0","ovl":"0","endp":"-","dbg":""}
+levels: levels
+L1 PASS screen=win score=770 expected=770 stars=3 missionok=1 waste=0 exact=2 offcuts=3
+L2 PASS screen=win score=770 expected=770 stars=3 missionok=1 waste=0 exact=2 offcuts=3
+L3 PASS screen=win score=910 expected=910 stars=3 missionok=1 waste=0 exact=2 offcuts=4
+L4 PASS screen=win score=1035 expected=1035 stars=3 missionok=1 waste=0 exact=3 offcuts=4
+L5 PASS screen=win score=1035 expected=1035 stars=3 missionok=1 waste=0 exact=3 offcuts=4

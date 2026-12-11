@@ -1,0 +1,81 @@
+images {
+  image: "/art/background.png"
+}
+images {
+  image: "/art/check.png"
+}
+images {
+  image: "/art/item_bed.png"
+}
+images {
+  image: "/art/item_bench.png"
+}
+images {
+  image: "/art/item_bookshelf.png"
+}
+images {
+  image: "/art/item_counter.png"
+}
+images {
+  image: "/art/item_crate.png"
+}
+images {
+  image: "/art/item_ladder.png"
+}
+images {
+  image: "/art/item_loom.png"
+}
+images {
+  image: "/art/item_planter.png"
+}
+images {
+  image: "/art/item_shelf.png"
+}
+images {
+  image: "/art/item_stool.png"
+}
+images {
+  image: "/art/item_table.png"
+}
+images {
+  image: "/art/item_toybox.png"
+}
+images {
+  image: "/art/lock.png"
+}
+images {
+  image: "/art/neighbor_baker.png"
+}
+images {
+  image: "/art/neighbor_fisher.png"
+}
+images {
+  image: "/art/neighbor_grandma.png"
+}
+images {
+  image: "/art/neighbor_kid.png"
+}
+images {
+  image: "/art/neighbor_salon.png"
+}
+images {
+  image: "/art/neighbor_weaver.png"
+}
+images {
+  image: "/art/particle.png"
+}
+images {
+  image: "/art/plank.png"
+}
+images {
+  image: "/art/plank_offcut.png"
+}
+images {
+  image: "/art/saw.png"
+}
+images {
+  image: "/art/star.png"
+}
+images {
+  image: "/art/title.png"
+}

@@ -1,20 +1,28 @@
--- Offcut Alley: controller. Owns save data, level flow, GD ads,
+-- Offcut Alley: controller. Owns save data, level flow, GamePix SDK,
 -- music. The view (gui#gui) owns the stall, the order cards, the
 -- rack and the bench, input and animations. The game model lives
--- in main/model.lua (pure logic). All gdsdk calls go through
--- main/gd_ads.lua (pcall-guarded) so the game runs fine with no
--- SDK / no network.
+-- in main/model.lua (pure logic). All GamePix calls go through
+-- main/gpx.lua (pcall-guarded) so the game runs fine with no SDK /
+-- no network.
 --
--- Addons used here: insality/defold-audio via main/sfx.lua (sound
--- groups, music fades, random saw pitch) and britzl/ludobits
--- savetable (FORMAT_SYS) for the save file.
+-- Addons: insality/defold-audio via main/sfx.lua (sound groups,
+-- music fades, random saw pitch; the addon folder stays named
+-- audio/, game sounds live in sounds/), insality/defold-tweener and
+-- britzl/ludobits util in the GUI. Save: sys.load/sys.save (the
+-- exact calls ludobits savetable FORMAT_SYS wrapped) to an explicit
+-- persistent path -- see SAVE_FILE below.
 local sfx = require("main.sfx")
 local levels = require("main.levels")
-local gd_ads = require("main.gd_ads")
-local savetable = require("ludobits.m.io.savetable")
+local gpx = require("main.gpx")
 
 local GUI = "gui#gui"
-local SAVE_FILE = "offcutalley"
+-- sys.get_save_file puts the save inside the persistent data root
+-- (/data/.offcut_alley on HTML5, backed by IndexedDB). The old bare
+-- filename "offcutalley" handed to ludobits savetable was wrapped by
+-- ludobits file.get_save_file_path into the project-title dir, but
+-- the explicit path here matches the proven GamePix pattern and is
+-- verified across an actual page reload (verify/gpx/probe_save.js).
+local SAVE_FILE = sys.get_save_file("offcut_alley", "offcut_alley.save")
 
 local function fresh_save()
   return { unlocked = 1, stars = {}, endless_best = 0, muted = false,
@@ -22,8 +30,7 @@ local function fresh_save()
 end
 
 local function load_save()
-  local ok, data = pcall(savetable.load, SAVE_FILE,
-    savetable.FORMAT_SYS)
+  local ok, data = pcall(sys.load, SAVE_FILE)
   if ok and type(data) == "table"
       and type(data.unlocked) == "number" then
     data.stars = data.stars or {}
@@ -35,7 +42,7 @@ local function load_save()
 end
 
 local function persist(self)
-  pcall(savetable.save, self.save, SAVE_FILE, savetable.FORMAT_SYS)
+  pcall(sys.save, SAVE_FILE, self.save)
 end
 
 local function show_title(self)
@@ -48,6 +55,9 @@ local function show_title(self)
     endless_best = self.save.endless_best,
     muted = self.save.muted,
   })
+  -- The title screen is up: the game can be shown (GamePix manual
+  -- lifecycle). gpx.loaded() is once-only, so re-showing is safe.
+  gpx.loaded()
 end
 
 local function show_levels(self)
@@ -69,6 +79,8 @@ local function start_level(self, n, endless, wave)
   -- rebuilds the same deterministic def from main/levels.lua using
   -- only the scalars below.
   sfx.music("bgm_game")
+  -- First level start is real gameplay start (GamePix manual lifecycle).
+  gpx.game_start()
   msg.post(GUI, "show_play", {
     level = n,
     endless = endless or false,
@@ -88,22 +100,26 @@ function init(self)
   self.endless_score = 0
   self.endless_waves = 0
   sfx.init(self.muted)
-  gd_ads.init(
-    function() -- SDK_GAME_PAUSE: mute + pause + block input
-      if not self.ad_paused then
-        self.ad_paused = true
-        sfx.set_muted(true)
-        msg.post(GUI, "ad_pause", {})
-      end
-    end,
-    function() -- SDK_GAME_START / resume / ad error: resume
-      if self.ad_paused then
-        self.ad_paused = false
-        sfx.set_muted(self.muted)
-        msg.post(GUI, "ad_resume", {})
-      end
-    end)
   show_title(self)
+end
+
+function update(self, dt)
+  -- GamePix ad pause: the Player fires the SDK pause handler before
+  -- an ad and the resume handler after it (or immediately if no ad
+  -- could be shown / the ad errored). The injected glue sets
+  -- window.__gpx_paused and window.__gpx_hidden; poll once per frame
+  -- and apply transitions. The flags are the source of truth, so a
+  -- missed event can never leave the game stuck paused or muted.
+  local want = gpx.poll_paused()
+  if want and not self.ad_paused then
+    self.ad_paused = true
+    sfx.set_muted(true)
+    msg.post(GUI, "ad_pause", {})
+  elseif not want and self.ad_paused then
+    self.ad_paused = false
+    sfx.set_muted(self.muted)
+    msg.post(GUI, "ad_resume", {})
+  end
 end
 
 function on_message(self, message_id, message, sender)
@@ -112,7 +128,7 @@ function on_message(self, message_id, message, sender)
     if not self.save.played_once then
       self.save.played_once = true
       persist(self)
-      gd_ads.show_preroll()
+      gpx.show_interstitial()
     end
     start_level(self, math.min(self.save.unlocked, #levels.LEVELS), false)
   elseif message_id == hash("ui_levels") then
@@ -155,6 +171,7 @@ function on_message(self, message_id, message, sender)
       persist(self)
     end
     self.screen = "win"
+    gpx.happy_moment("level_complete")
     sfx.stop_music()
     sfx.play("sfx_win")
     msg.post(GUI, "show_win", {
@@ -185,6 +202,7 @@ function on_message(self, message_id, message, sender)
       end
     end
     self.screen = "lose"
+    gpx.sad_moment(self.endless and "game_over" or "level_failed")
     sfx.stop_music()
     sfx.play("sfx_lose")
     msg.post(GUI, "show_lose", {
@@ -203,7 +221,7 @@ function on_message(self, message_id, message, sender)
     })
   elseif message_id == hash("ui_next") then
     -- Interstitial on level complete: shown when the player taps Next.
-    gd_ads.show_interstitial()
+    gpx.show_interstitial()
     if self.endless then
       self.endless_wave = (self.endless_wave or 1) + 1
       start_level(self, 1, true, self.endless_wave)

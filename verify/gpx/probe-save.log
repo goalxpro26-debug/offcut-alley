@@ -1,0 +1,6 @@
+boot1 {"screen":"title","level":"0","endless":"0","wave":"0","score":"0","pieces":"0","ptotal":"0","waste":"0","exact":"0","offcuts":"0","cuts":"0","rack":"","selboard":"0","selpiece":"-","need":"0","maxboard":"0","paused":"0","muted":"0","auto":"0","mission":"","fails":"0","over":"0","won":"0","stars":"0","missionok":"0","ovl":"0","endp":"-","dbg":""}
+after m attempt 0 muted 1
+waiting 20s for IDBFS sync...
+indexedDB databases: /data:21 stores=FILE_DATA FILE_DATA keys=["/data/.Defold","/data/.offcut_alley","/data/.offcut_alley/offcut_alley.save"]
+boot2 after reload muted= 1 {"screen":"title","level":"0","endless":"0","wave":"0","score":"0","pieces":"0","ptotal":"0","waste":"0","exact":"0","offcuts":"0","cuts":"0","rack":"","selboard":"0","selpiece":"-","need":"0","maxboard":"0","paused":"0","muted":"1","auto":"0","mission":"","fails":"0","over":"0","won":"0","stars":"0","missionok":"0","ovl":"0","endp":"-","dbg":""}
+PROBE PASS save persisted
